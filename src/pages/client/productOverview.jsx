@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { BsDash, BsPlus, BsStarFill, BsStarHalf, BsStar, BsTruck, BsShieldCheck, BsArrowLeft, BsHeart } from "react-icons/bs";
+import { FaFacebookF, FaTwitter, FaPinterest } from "react-icons/fa";
 import Loader from "../../assets/components/loader";
-import { ImageSlider } from "../../assets/components/imageSlider";
 import { addToCart } from "../../../utils/cart";
+import { CRYSTAL_BEAUTY_IMAGES, getImageWithFallback } from "../../../utils/supabaseStorage";
 
 export default function ProductOverview() {
     const params = useParams();
@@ -11,168 +13,189 @@ export default function ProductOverview() {
     const [product, setProduct] = useState(null);
     const [status, setStatus] = useState("loading");
     const [quantity, setQuantity] = useState(1);
+    const [activeImage, setActiveImage] = useState(null);
     
-    console.log("Product ID from URL:", params.id);
-
     useEffect(() => {
-        // Check if we have a valid product ID
         if (!params.id) {
-            console.error("No product ID found in URL");
             setStatus("error");
             return;
         }
 
-        if(status === "loading") {
-            // Try to find product by productID first, then by MongoDB _id
-            const tryFetchProduct = async () => {
-                try {
-                    // First, get all products and find by productID
-                    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/products`);
-                    
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
+        const fetchProduct = async () => {
+            try {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/products`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
-                    const products = await response.json();
-                    console.log("All products:", products);
-                    
-                    // Find product by productID (like "P0003") or by _id
-                    const foundProduct = products.find(p => 
-                        p.productID === params.id || 
-                        p.productId === params.id || 
-                        p._id === params.id
-                    );
-                    
-                    if (foundProduct) {
-                        console.log("Product found:", foundProduct);
-                        setProduct(foundProduct);
-                        setStatus("loaded");
-                    } else {
-                        console.error("Product not found with ID:", params.id);
-                        setStatus("error");
-                        toast.error("Product not found");
-                    }
-                    
-                } catch (error) {
-                    console.error("Error fetching product:", error);
-                    toast.error("Error fetching product: " + error.message);
+                const products = await response.json();
+                const foundProduct = products.find(p => 
+                    p.productID === params.id || 
+                    p.productId === params.id || 
+                    p._id === params.id
+                );
+                
+                if (foundProduct) {
+                    setProduct(foundProduct);
+                    const images = getProductImages(foundProduct);
+                    if (images.length > 0) setActiveImage(images[0]);
+                    setStatus("loaded");
+                } else {
                     setStatus("error");
+                    toast.error("Product not found");
                 }
-            };
-            
-            tryFetchProduct();
+            } catch (error) {
+                console.error("Error fetching product:", error);
+                setStatus("error");
+            }
+        };
+        
+        fetchProduct();
+    }, [params.id]);
+
+    const getProductImages = (prod) => {
+        let images = [];
+        if (prod.imageUrl) {
+            if (Array.isArray(prod.imageUrl)) images = [...images, ...prod.imageUrl];
+            else if (typeof prod.imageUrl === 'string') images.push(prod.imageUrl);
         }
-    }, [params.id, status]);
+        if (prod.images && Array.isArray(prod.images)) {
+            prod.images.forEach(img => {
+                if (typeof img === 'object' && img.url) images.push(img.url);
+                else if (typeof img === 'string') images.push(img);
+            });
+        }
+        if (images.length === 0) images.push(CRYSTAL_BEAUTY_IMAGES.placeholders.product);
+        
+        return images.map(img => getImageWithFallback(img, CRYSTAL_BEAUTY_IMAGES.placeholders.product));
+    };
 
-    // Handle redirect after hooks
-    if (!params.id) {
-        window.location.href = "/products";
-        return null;
-    }
+    const handleQuantityChange = (val) => {
+        if (quantity + val >= 1 && quantity + val <= (product.stock || 10)) {
+            setQuantity(quantity + val);
+        }
+    };
 
-    
+    const handleAddToCart = () => {
+        addToCart(product, quantity);
+        toast.success(`${quantity} ${product.name} added to cart`);
+    };
+
+    if (status === "loading") return <div className="h-screen flex items-center justify-center"><Loader /></div>;
+    if (status === "error") return <div className="h-screen flex items-center justify-center">Product not found</div>;
+
+    const productImages = getProductImages(product);
+
     return (
-    <div className="w-full h-screen max-h-screen overflow-y-auto p-4">
-      
-      {
-        status === "loading" && <Loader />
-      }
-      
-      {status === "loaded" && (
-          <div className="w-full h-full flex">
-            <div className="w-[50%] h-full mx-auto ">
-                <ImageSlider images={product.imageUrl || product.images || []} />
+        <div className="min-h-screen bg-white font-sans">
+            {/* Breadcrumb */}
+            <div className="bg-gray-50 py-4 border-b border-gray-100">
+                <div className="container mx-auto px-4 text-xs text-gray-500 uppercase tracking-wide">
+                    <Link to="/" className="hover:text-black">Home</Link> / 
+                    <Link to="/products" className="hover:text-black mx-1">Products</Link> / 
+                    <span className="text-black mx-1">{product.name}</span>
+                </div>
             </div>
-            <div className="w-[50%] h-full mx-auto ">
-                <h1 className="text-2xl font-bold mb-4 text-center">{product.name}{"  |  "}<span className="text-2xl text-gray-500 mb-2">{Array.isArray(product.altNames) && product.altNames.length > 0 ? product.altNames.join(" | ") : "No alternative names available"}</span></h1>
-                
-                <div className="mb-4">
-                    {
-                        product.labeledPrice > product.price ? (
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="text-lg font-bold text-red-500">LKR {product.price}</span>
-                                <span className="line-through text-gray-500">LKR {product.labeledPrice}</span>
-                                
+
+            <div className="container mx-auto px-4 md:px-8 py-12">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+                    {/* Image Gallery */}
+                    <div className="space-y-4">
+                        <div className="aspect-[3/4] bg-gray-100 overflow-hidden relative group">
+                            <img 
+                                src={activeImage || productImages[0]} 
+                                alt={product.name} 
+                                className="w-full h-full object-cover"
+                            />
+                            {product.isNew && (
+                                <span className="absolute top-4 left-4 bg-black text-white text-xs font-bold px-3 py-1 uppercase tracking-wider">New</span>
+                            )}
+                        </div>
+                        <div className="flex gap-4 overflow-x-auto pb-2">
+                            {productImages.map((img, idx) => (
+                                <button 
+                                    key={idx}
+                                    onClick={() => setActiveImage(img)}
+                                    className={`w-20 h-24 flex-shrink-0 border-2 transition-all ${activeImage === img ? 'border-gold-500' : 'border-transparent hover:border-gray-300'}`}
+                                >
+                                    <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Product Info */}
+                    <div className="flex flex-col">
+                        <h1 className="text-3xl md:text-4xl font-serif font-bold text-gray-900 mb-2">{product.name}</h1>
+                        <div className="flex items-center gap-4 mb-6">
+                            <div className="flex text-gold-500 text-sm">
+                                <BsStarFill /><BsStarFill /><BsStarFill /><BsStarFill /><BsStarHalf />
                             </div>
-                        ) : (
-                            <div className="mb-2">
-                                <span className="text-lg font-bold text-red-500">LKR {product.price}</span>
+                            <span className="text-xs text-gray-500 uppercase tracking-wide">(12 Reviews)</span>
+                        </div>
+
+                        <div className="text-2xl font-medium text-gray-900 mb-8">
+                            LKR {Number(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            {product.labeledPrice && product.labeledPrice > product.price && (
+                                <span className="ml-4 text-lg text-gray-400 line-through">
+                                    LKR {Number(product.labeledPrice).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                </span>
+                            )}
+                        </div>
+
+                        <p className="text-gray-600 leading-relaxed mb-8">
+                            {product.description || "Experience the luxury of Crystal Beauty Clear. This premium product is designed to enhance your natural beauty with high-quality ingredients and expert formulation."}
+                        </p>
+
+                        <div className="border-t border-b border-gray-100 py-8 mb-8">
+                            <div className="flex items-center gap-6 mb-6">
+                                <div className="flex items-center border border-gray-300">
+                                    <button 
+                                        onClick={() => handleQuantityChange(-1)}
+                                        className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors"
+                                    >
+                                        <BsDash />
+                                    </button>
+                                    <span className="w-12 text-center font-medium">{quantity}</span>
+                                    <button 
+                                        onClick={() => handleQuantityChange(1)}
+                                        className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors"
+                                    >
+                                        <BsPlus />
+                                    </button>
+                                </div>
+                                <button 
+                                    onClick={handleAddToCart}
+                                    className="flex-1 bg-black text-white h-10 px-8 text-sm font-bold uppercase tracking-widest hover:bg-gold-500 transition-colors"
+                                >
+                                    Add to Cart
+                                </button>
+                                <button className="w-10 h-10 border border-gray-300 flex items-center justify-center hover:border-gold-500 hover:text-gold-500 transition-colors">
+                                    <BsHeart />
+                                </button>
                             </div>
-                        )}
-                </div>
-                <div className="flex flex-col gap-2">
-                    <h2 className="text-lg text-black">Stock: {product.stock || "N/A"}</h2>
-                    <p className="text-gray-700 mb-4">{product.description || "No description available"}</p>
-                    <h3 className="text-gray-500">Category: {product.category || "N/A"}</h3>
-                    <h3 className="text-gray-500">Product ID: {product.productID || product.productId || "N/A"}</h3>
-                    <h3 className="text-gray-500">Brand: {product.brand || "N/A"}</h3>
-                </div>
-                
-                {/* Quantity Selector */}
-                <div className="flex items-center gap-4 mb-4">
-                    <label className="text-lg font-semibold">Quantity:</label>
-                    <div className="flex items-center gap-2">
-                        <button 
-                            onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                            className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 text-lg font-bold"
-                        >
-                            -
-                        </button>
-                        <span className="px-4 py-1 border rounded min-w-[50px] text-center">{quantity}</span>
-                        <button 
-                            onClick={() => setQuantity(quantity + 1)}
-                            className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 text-lg font-bold"
-                        >
-                            +
-                        </button>
+                            
+                            <div className="flex gap-4 text-xs text-gray-500 uppercase tracking-wide">
+                                <span className="flex items-center gap-2"><BsTruck className="text-lg" /> Free Shipping</span>
+                                <span className="flex items-center gap-2"><BsShieldCheck className="text-lg" /> Authentic</span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex gap-4">
+                                <span className="text-xs font-bold uppercase tracking-wide w-24">Category:</span>
+                                <span className="text-xs text-gray-600">{product.category || "Uncategorized"}</span>
+                            </div>
+                            <div className="flex gap-4">
+                                <span className="text-xs font-bold uppercase tracking-wide w-24">Share:</span>
+                                <div className="flex gap-4 text-gray-400">
+                                    <a href="#" className="hover:text-black transition-colors"><FaFacebookF /></a>
+                                    <a href="#" className="hover:text-black transition-colors"><FaTwitter /></a>
+                                    <a href="#" className="hover:text-black transition-colors"><FaPinterest /></a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                
-                <div className="mt-4 flex gap-2">
-                    <button className="w-[200px] bg-pink-500 text-white py-2 px-4 rounded hover:bg-white hover:text-pink-500
-                    hover:border hover:border-pink-500 transition-colors duration-300 cursor-pointer" onClick={() => { 
-                        addToCart(product, quantity); 
-                        toast.success(`Added ${quantity} item(s) to cart!`); 
-                    }}>
-                        Add to Cart
-                    </button>
-                    <button 
-                        className="w-[200px] bg-green-500 text-white py-2 px-4 rounded hover:bg-white hover:text-green-500 hover:border hover:border-green-500 transition-colors duration-300 cursor-pointer"
-                        onClick={() => {
-                            // Create a temporary cart item for direct checkout
-                            const buyNowItem = {
-                                ...product,
-                                quantity: quantity
-                            };
-                            
-                            // Calculate pricing for checkout
-                            const itemPrice = product.price * quantity;
-                            const shippingCost = itemPrice > 25000 ? 0 : 2500; // Free shipping over LKR 25,000
-                            const tax = itemPrice * 0.15; // 15% VAT
-                            const finalTotal = itemPrice + shippingCost + tax;
-                            
-                            // Navigate directly to checkout with this single item
-                            navigate('/checkout', {
-                                state: {
-                                    items: [buyNowItem],
-                                    total: finalTotal,
-                                    isBuyNow: true
-                                }
-                            });
-                            
-                            toast.success("Proceeding to checkout!");
-                        }}
-                    >
-                        Buy Now
-                    </button>
-                </div>
             </div>
-          </div>
-      )}
-      
-      {
-        status === "error" && <div className="text-red-500">Error loading product details.</div>
-      }
-    </div>
-  );
+        </div>
+    );
 }

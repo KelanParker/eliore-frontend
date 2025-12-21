@@ -1,370 +1,197 @@
-import { useState, useEffect, useRef } from "react";
-import { BsSearch, BsCart3, BsPersonCircle, BsGear, BsBoxArrowRight, BsPerson, BsShield, BsImage } from "react-icons/bs";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaUser, FaSearch, FaBars, FaTimes } from "react-icons/fa";
-import getCart from "../../../utils/cart";
-import { CRYSTAL_BEAUTY_IMAGES } from "../../../utils/supabaseStorage";
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { 
+  FaSearch, 
+  FaUser, 
+  FaHeart, 
+  FaShoppingBag, 
+  FaBars, 
+  FaTimes,
+  FaPhoneAlt,
+  FaEnvelope,
+  FaInstagram,
+  FaFacebookF,
+  FaTiktok
+} from 'react-icons/fa';
+import getCart from '../../../utils/cart';
+import { supabase } from '../../../utils/supabaseStorage'; // For auth check if needed
 
-export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [currentUser, setCurrentUser] = useState(null);
-  const [cartItemCount, setCartItemCount] = useState(0);
+const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
-  
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const navigate = useNavigate();
-  const location = useLocation();
-  const dropdownRef = useRef(null);
 
-  // Load current user and check authentication
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const user = localStorage.getItem("currentUser");
-    if (user && token) {
-      setCurrentUser(JSON.parse(user));
-    }
-  }, []);
-
-  // Update cart count
-  useEffect(() => {
-    const updateCartCount = () => {
-      const cart = getCart();
-      const count = cart.reduce((total, item) => total + item.quantity, 0);
-      setCartItemCount(count);
-    };
-
-    updateCartCount();
-    window.addEventListener('storage', updateCartCount);
-    
-    return () => {
-      window.removeEventListener('storage', updateCartCount);
-    };
-  }, []);
-
-  // Handle scroll effect for glassmorphism
+  // Mock cart count for now, replace with actual logic
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+      setIsScrolled(window.scrollY > 50);
     };
-
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Close mobile menu when route changes
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location]);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsUserDropdownOpen(false);
-      }
+    
+    // Update cart count from local storage or context
+    const updateCartCount = () => {
+      const cart = getCart();
+      const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+      setCartCount(count);
     };
+    
+    updateCartCount();
+    window.addEventListener('storage', updateCartCount);
+    window.addEventListener('cartUpdated', updateCartCount);
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('storage', updateCartCount);
+      window.removeEventListener('cartUpdated', updateCartCount);
+    };
   }, []);
 
-  const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'Products', href: '/products' },
-    { name: 'About', href: '/about' },
-    { name: 'Contact', href: '/contact' },
-    { name: 'FAQ', href: '/faq' },
+  const navLinks = [
+    { name: 'HOME', path: '/' },
+    { name: 'SKINCARE', path: '/products?category=skincare' },
+    { name: 'HAIRCARE', path: '/products?category=haircare' },
+    { name: 'BODY', path: '/products?category=body' },
+    { name: 'BRANDS', path: '/brands' },
+    { name: 'OFFERS', path: '/offers' },
+    { name: 'CONTACT', path: '/contact' },
   ];
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-  const toggleSearch = () => setIsSearchOpen(!isSearchOpen);
-  const toggleUserDropdown = () => setIsUserDropdownOpen(!isUserDropdownOpen);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
-      setSearchQuery("");
-      setIsSearchOpen(false);
-    }
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("currentUser");
-    setCurrentUser(null);
-    setIsUserDropdownOpen(false);
-    navigate("/login");
-  };
-
-  const handleSwitchAccount = () => {
-    setIsUserDropdownOpen(false);
-    navigate("/login?switch=true");
-  };
-
-  const handleSettings = () => {
-    setIsUserDropdownOpen(false);
-    navigate("/settings");
-  };
-
-  const handleDeveloperPanel = () => {
-    setIsUserDropdownOpen(false);
-    navigate("/developer");
-  };
-
-  const handleAdminPanel = () => {
-    setIsUserDropdownOpen(false);
-    navigate("/admin");
-  };
-
-  // Check if user is developer/owner
-  const isDeveloper = currentUser?.role === 'developer' || currentUser?.role === 'owner';
-  const isAdmin = currentUser?.role === 'admin' || isDeveloper;
-
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled 
-        ? 'bg-white/95 backdrop-blur-md shadow-lg border-b border-pink-100' 
-        : 'bg-white/90 backdrop-blur-sm'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          
-          {/* Logo Section */}
+    <header className="z-50 w-full font-sans">
+      {/* Top Bar - Dark */}
+      <div className="hidden px-4 py-2 text-xs text-white bg-black md:block">
+        <div className="container flex items-center justify-between mx-auto">
+          <div className="flex items-center space-x-6">
+            <span className="flex items-center gap-2">
+              <FaPhoneAlt className="text-gold-500" /> +94 77 123 4567
+            </span>
+            <span className="flex items-center gap-2">
+              <FaEnvelope className="text-gold-500" /> info@eliore.com
+            </span>
+          </div>
           <div className="flex items-center space-x-4">
-            <Link to="/" className="flex items-center space-x-3 group">
-              <img 
-                src={CRYSTAL_BEAUTY_IMAGES.branding.logo} 
-                alt="ELIORE" 
-                className="h-10 w-auto transition-transform group-hover:scale-105"
+            <a href="#" className="transition-colors hover:text-gold-500"><FaFacebookF /></a>
+            <a href="#" className="transition-colors hover:text-gold-500"><FaInstagram /></a>
+            <a href="#" className="transition-colors hover:text-gold-500"><FaTiktok /></a>
+            <span className="pl-4 ml-2 border-l border-gray-700">LKR</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Header - Logo & Icons */}
+      <div className={`bg-white transition-all duration-300 border-b border-gray-100 ${isScrolled ? 'py-2' : 'py-6'}`}>
+        <div className="container flex items-center justify-between px-4 mx-auto">
+          
+          {/* Left: Search (Desktop) */}
+          <div className="items-center hidden w-1/3 md:flex">
+            <div className="relative w-full max-w-xs">
+              <input 
+                type="text" 
+                placeholder="Search for products..." 
+                className="w-full py-2 pl-4 pr-10 text-sm transition-colors border border-gray-200 rounded-full bg-gray-50 focus:outline-none focus:border-gold-500"
               />
-              <div className="hidden sm:block">
-                <h1 className="text-xl font-bold bg-gradient-to-r from-pink-600 to-amber-500 bg-clip-text text-transparent">
-                  ELIORE
-                </h1>
-                <p className="text-xs text-gray-500">Professional Skincare</p>
-              </div>
+              <button className="absolute text-gray-400 -translate-y-1/2 right-3 top-1/2 hover:text-gold-500">
+                <FaSearch />
+              </button>
+            </div>
+          </div>
+
+          {/* Center: Logo */}
+          <div className="flex justify-center w-1/3">
+            <Link to="/" className="font-serif text-2xl font-bold tracking-widest text-black md:text-3xl">
+              ELIORE<span className="text-gold-500">.</span>
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-        className={`relative px-3 py-2 text-sm font-medium transition-all duration-200 group rounded-full ${
-                  location.pathname === item.href
-          ? 'text-pink-600'
-          : 'text-gray-700 hover:text-pink-600 hover:bg-pink-50'
-                }`}
-              >
-                {item.name}
-        <span className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-pink-600 to-amber-400 transform transition-transform duration-200 ${
-                  location.pathname === item.href ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                }`}></span>
-              </Link>
-            ))}
-          </nav>
-
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-4">
-            
-            {/* Search */}
-            <div className="relative">
-              {!isSearchOpen ? (
-                <button
-                  onClick={toggleSearch}
-                  className="p-2 text-gray-700 hover:text-pink-600 transition-colors duration-200 hover:bg-pink-50 rounded-full"
-                  aria-label="Search products"
-                >
-                  <FaSearch className="w-5 h-5" />
-                </button>
-              ) : (
-                <form onSubmit={handleSearch} className="flex items-center">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products..."
-                    className="w-48 px-4 py-2 text-sm border border-pink-200 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={toggleSearch}
-                    className="ml-2 p-2 text-gray-500 hover:text-gray-700"
-                  >
-                    <FaTimes className="w-4 h-4" />
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {/* Cart */}
-            <Link
-              to="/cart"
-              className="relative p-2 text-gray-700 hover:text-pink-600 transition-colors duration-200 hover:bg-pink-50 rounded-full group"
-            >
-              <BsCart3 className="w-5 h-5" />
-              {cartItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
-                  {cartItemCount}
-                </span>
-              )}
+          {/* Right: Icons */}
+          <div className="flex items-center justify-end w-1/3 space-x-6">
+            <Link to="/login" className="flex-col items-center hidden md:flex group">
+              <FaUser className="text-xl text-gray-700 transition-colors group-hover:text-gold-500" />
+              <span className="text-[10px] uppercase mt-1 text-gray-500 group-hover:text-gold-500">Account</span>
             </Link>
-
-            {/* User Account */}
-            <div className="relative" ref={dropdownRef}>
-              {currentUser ? (
-                <button
-                  onClick={toggleUserDropdown}
-                  className="flex items-center space-x-2 p-2 text-gray-700 hover:text-pink-600 transition-colors duration-200 hover:bg-pink-50 rounded-full group"
-                >
-                  <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-                    {currentUser.name?.charAt(0) || currentUser.email?.charAt(0) || 'U'}
-                  </div>
-                  <span className="hidden sm:block text-sm font-medium">
-                    {currentUser.name || 'User'}
+            <Link to="/wishlist" className="relative flex-col items-center hidden md:flex group">
+              <FaHeart className="text-xl text-gray-700 transition-colors group-hover:text-gold-500" />
+              <span className="text-[10px] uppercase mt-1 text-gray-500 group-hover:text-gold-500">Wishlist</span>
+            </Link>
+            <Link to="/cart" className="relative flex flex-col items-center group">
+              <div className="relative">
+                <FaShoppingBag className="text-xl text-gray-700 transition-colors group-hover:text-gold-500" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-gold-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {cartCount}
                   </span>
-                </button>
-              ) : (
-                <Link
-                  to="/login"
-                  className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-pink-600 to-purple-600 text-white rounded-full hover:from-pink-700 hover:to-purple-700 transition-all duration-200 transform hover:scale-105"
-                >
-                  <BsPersonCircle className="w-5 h-5" />
-                  <span className="text-sm font-medium">Login</span>
-                </Link>
-              )}
-
-              {/* User Dropdown Menu */}
-              {isUserDropdownOpen && currentUser && (
-                <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
-                  
-                  {/* User Info Header */}
-                  <div className="px-4 py-3 border-b border-gray-100">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center text-white text-lg font-semibold">
-                        {currentUser.name?.charAt(0) || currentUser.email?.charAt(0) || 'U'}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-gray-900">
-                          {currentUser.name || 'User'}
-                        </p>
-                        <p className="text-xs text-gray-500">{currentUser.email}</p>
-                        {currentUser.role && (
-                          <span className={`inline-block px-2 py-1 text-xs rounded-full mt-1 ${
-                            currentUser.role === 'developer' || currentUser.role === 'owner'
-                              ? 'bg-purple-100 text-purple-700'
-                              : currentUser.role === 'admin'
-                              ? 'bg-blue-100 text-blue-700'
-                              : 'bg-green-100 text-green-700'
-                          }`}>
-                            {currentUser.role}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Menu Items */}
-                  <div className="py-1">
-                    <button
-                      onClick={handleSettings}
-                      className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-600 transition-colors duration-150"
-                    >
-                      <BsGear className="w-4 h-4 mr-3" />
-                      Account Settings
-                    </button>
-
-                    <button
-                      onClick={handleSwitchAccount}
-                      className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-600 transition-colors duration-150"
-                    >
-                      <BsPerson className="w-4 h-4 mr-3" />
-                      Switch Account
-                    </button>
-
-                    {isAdmin && (
-                      <button
-                        onClick={handleAdminPanel}
-                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-150"
-                      >
-                        <BsShield className="w-4 h-4 mr-3" />
-                        Admin Panel
-                      </button>
-                    )}
-
-                    {isDeveloper && (
-                      <button
-                        onClick={handleDeveloperPanel}
-                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors duration-150"
-                      >
-                        <BsImage className="w-4 h-4 mr-3" />
-                        Developer Panel
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Logout */}
-                  <div className="border-t border-gray-100 pt-1">
-                    <button
-                      onClick={handleLogout}
-                      className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors duration-150"
-                    >
-                      <BsBoxArrowRight className="w-4 h-4 mr-3" />
-                      Sign Out
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={toggleMenu}
-              className="md:hidden p-2 text-gray-700 hover:text-pink-600 transition-colors duration-200 hover:bg-pink-50 rounded-full"
+                )}
+              </div>
+              <span className="text-[10px] uppercase mt-1 text-gray-500 group-hover:text-gold-500 hidden md:block">Cart</span>
+            </Link>
+            
+            {/* Mobile Menu Toggle */}
+            <button 
+              className="text-2xl text-gray-800 md:hidden"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
-              {isMenuOpen ? <FaTimes className="w-5 h-5" /> : <FaBars className="w-5 h-5" />}
+              {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Mobile Menu */}
-        {isMenuOpen && (
-          <div className="md:hidden bg-white border-t border-pink-100">
-            <div className="px-2 pt-2 pb-3 space-y-1">
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  className={`block px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                    location.pathname === item.href
-                      ? 'bg-pink-50 text-pink-600'
-                      : 'text-gray-700 hover:bg-pink-50 hover:text-pink-600'
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
-              
-              {/* Mobile User Actions */}
-              {!currentUser && (
-                <Link
-                  to="/login"
-                  className="block px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-pink-600 to-purple-600 rounded-lg hover:from-pink-700 hover:to-purple-700 transition-all duration-200"
-                >
-                  Login / Register
-                </Link>
-              )}
+      {/* Navigation Bar - Desktop */}
+      <div className={`hidden md:block bg-white border-b border-gray-100 ${isScrolled ? 'hidden' : 'block'}`}>
+        <div className="container flex justify-center mx-auto">
+          <nav className="flex py-4 space-x-8">
+            {navLinks.map((link) => (
+              <Link 
+                key={link.name} 
+                to={link.path} 
+                className="relative py-2 text-sm font-medium tracking-wide text-gray-800 hover:text-gold-500 group"
+              >
+                {link.name}
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gold-500 transition-all duration-300 group-hover:w-full"></span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-40 px-6 pt-20 overflow-y-auto bg-white md:hidden">
+          <div className="flex flex-col space-y-6">
+            <div className="relative w-full mb-4">
+              <input 
+                type="text" 
+                placeholder="Search..." 
+                className="w-full py-2 text-lg border-b border-gray-300 focus:outline-none focus:border-gold-500"
+              />
+              <FaSearch className="absolute right-0 text-gray-400 top-3" />
+            </div>
+            
+            {navLinks.map((link) => (
+              <Link 
+                key={link.name} 
+                to={link.path} 
+                className="pb-2 text-lg font-medium text-gray-900 border-b border-gray-100"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {link.name}
+              </Link>
+            ))}
+            
+            <div className="flex flex-col pt-6 space-y-4">
+              <Link to="/login" className="flex items-center gap-3 text-gray-600" onClick={() => setIsMobileMenuOpen(false)}>
+                <FaUser /> My Account
+              </Link>
+              <Link to="/wishlist" className="flex items-center gap-3 text-gray-600" onClick={() => setIsMobileMenuOpen(false)}>
+                <FaHeart /> Wishlist
+              </Link>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   );
-}
+};
+
+export default Header;

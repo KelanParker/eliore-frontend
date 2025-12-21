@@ -1,27 +1,22 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authenticateUser, mockUsers, setCurrentUser } from '../../utils/auth';
-import { BsEye, BsEyeSlash, BsPersonCircle, BsShield, BsGear } from 'react-icons/bs';
-import { CRYSTAL_BEAUTY_IMAGES } from '../../../utils/supabaseStorage';
+import { BsEye, BsEyeSlash, BsArrowRight } from 'react-icons/bs';
+import toast from 'react-hot-toast';
 
 export default function EnhancedLoginPage() {
-  const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
   const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    name: '',
-    confirmPassword: ''
+    password: ''
   });
   
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
   useEffect(() => {
-    // Check if user wants to switch accounts
     if (searchParams.get('switch') === 'true') {
       setShowAccountSwitcher(true);
     }
@@ -32,122 +27,66 @@ export default function EnhancedLoginPage() {
       ...formData,
       [e.target.name]: e.target.value
     });
-    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    setError('');
 
-    try {
-      if (isLogin) {
-        // Login logic
+    // Simulate network delay for effect
+    setTimeout(() => {
         const result = authenticateUser(formData.email, formData.password);
         
         if (result.success) {
+          toast.success(`Welcome back, ${result.user.name}`);
           navigate('/');
         } else {
-          setError(result.error);
+          toast.error(result.error);
         }
-      } else {
-        // Registration logic (mock)
-        if (formData.password !== formData.confirmPassword) {
-          setError('Passwords do not match');
-          setIsLoading(false);
-          return;
-        }
-        
-        // Mock registration success
-        const newUser = {
-          id: Date.now(),
-          name: formData.name,
-          email: formData.email,
-          role: 'user',
-          joinDate: new Date().toISOString().split('T')[0]
-        };
-        
-        setCurrentUser(newUser);
-        navigate('/');
-      }
-  } catch {
-      setError('An error occurred. Please try again.');
-    }
-    
-    setIsLoading(false);
+        setIsLoading(false);
+    }, 800);
   };
 
   const handleQuickLogin = (user) => {
     setCurrentUser(user);
+    toast.success(`Switched to ${user.role} account`);
     navigate('/');
   };
 
-  const demoAccounts = mockUsers.map(user => ({
-    ...user,
-    description: {
-      'owner': 'Full access to all features including developer panel',
-      'developer': 'Access to developer tools and site management',
-      'admin': 'Administrative access to orders and products',
-      'user': 'Standard customer account with shopping features'
-    }[user.role]
-  }));
-
   if (showAccountSwitcher) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl w-full">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Choose Account</h2>
-            <p className="text-gray-600">Select an account to continue with</p>
+      <div className="min-h-screen bg-white flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl w-full space-y-8">
+          <div className="text-center">
+            <h2 className="font-serif text-3xl text-black mb-2">Select Account Role</h2>
+            <p className="text-gray-500">Choose a role to explore the platform</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {demoAccounts.map((user) => (
-              <div
+            {mockUsers.map((user) => (
+              <button
                 key={user.id}
                 onClick={() => handleQuickLogin(user)}
-                className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-2xl group"
+                className="group p-6 border border-gray-200 hover:border-black transition-all duration-300 text-left"
               >
-                <div className="text-center">
-                  <div className="w-20 h-20 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 group-hover:from-pink-600 group-hover:to-purple-600 transition-all duration-200">
-                    {user.name.charAt(0)}
-                  </div>
-                  
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">{user.name}</h3>
-                  <p className="text-sm text-gray-600 mb-2">{user.email}</p>
-                  
-                  <span className={`inline-block px-3 py-1 text-xs rounded-full font-medium mb-3 ${
-                    user.role === 'owner' || user.role === 'developer'
-                      ? 'bg-purple-100 text-purple-700'
-                      : user.role === 'admin'
-                      ? 'bg-blue-100 text-blue-700'
-                      : 'bg-green-100 text-green-700'
-                  }`}>
-                    {user.role.toUpperCase()}
-                  </span>
-                  
-                  <p className="text-xs text-gray-500 leading-relaxed">{user.description}</p>
-                  
-                  <div className="mt-4 flex justify-center">
-                    {user.role === 'owner' || user.role === 'developer' ? (
-                      <BsShield className="w-5 h-5 text-purple-500" />
-                    ) : user.role === 'admin' ? (
-                      <BsGear className="w-5 h-5 text-blue-500" />
-                    ) : (
-                      <BsPersonCircle className="w-5 h-5 text-green-500" />
-                    )}
-                  </div>
+                <div className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2 group-hover:text-black">
+                  {user.role}
                 </div>
-              </div>
+                <div className="font-serif text-xl mb-2">{user.name}</div>
+                <div className="text-sm text-gray-500 mb-4">{user.email}</div>
+                <div className="text-xs text-gray-400 group-hover:text-black flex items-center gap-2">
+                  Access Account <BsArrowRight />
+                </div>
+              </button>
             ))}
           </div>
-
+          
           <div className="text-center mt-8">
-            <button
-              onClick={() => setShowAccountSwitcher(false)}
-              className="text-gray-600 hover:text-gray-900 transition-colors"
+            <button 
+                onClick={() => setShowAccountSwitcher(false)}
+                className="text-sm text-gray-500 hover:text-black underline"
             >
-              ← Back to login form
+                Back to standard login
             </button>
           </div>
         </div>
@@ -156,193 +95,98 @@ export default function EnhancedLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        
-        {/* Logo and Header */}
-        <div className="text-center">
-          <img
-            className="mx-auto h-16 w-auto"
-            src={CRYSTAL_BEAUTY_IMAGES.branding.logo}
-            alt="ELIORE"
-          />
-          <h2 className="mt-6 text-3xl font-bold text-gray-900">
-            {isLogin ? 'Welcome back' : 'Create your account'}
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            {isLogin ? 'Sign in to your account' : 'Join our beauty community'}
-          </p>
+    <div className="min-h-screen bg-white flex flex-col md:flex-row">
+      {/* Image Section */}
+      <div className="hidden md:block w-1/2 bg-gray-100 relative overflow-hidden">
+        <img 
+            src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?q=80&w=1974&auto=format&fit=crop" 
+            alt="Eliore Beauty" 
+            className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/20"></div>
+        <div className="absolute bottom-12 left-12 text-white">
+            <h2 className="font-serif text-4xl mb-4">Natural Elegance</h2>
+            <p className="text-lg font-light max-w-md">Discover the purity of nature combined with modern skincare science.</p>
         </div>
+      </div>
 
-        {/* Demo Account Notice */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex items-center">
-            <BsShield className="w-5 h-5 text-blue-500 mr-2" />
-            <div>
-              <p className="text-sm text-blue-700 font-medium">Demo Mode</p>
-              <p className="text-xs text-blue-600">
-                Use password "password123" or{' '}
-                <button
-                  onClick={() => setShowAccountSwitcher(true)}
-                  className="underline hover:text-blue-800"
-                >
-                  quick login
-                </button>
-              </p>
-            </div>
+      {/* Form Section */}
+      <div className="w-full md:w-1/2 flex items-center justify-center p-8 md:p-16">
+        <div className="max-w-md w-full space-y-8">
+          <div className="text-center md:text-left">
+            <h2 className="font-serif text-3xl md:text-4xl text-black mb-2">Welcome Back</h2>
+            <p className="text-gray-500">Please enter your details to sign in.</p>
           </div>
-        </div>
 
-        {/* Form */}
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            
-            {!isLogin && (
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                  Full Name
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <div className="space-y-2">
+                <label className="text-xs uppercase font-bold tracking-widest text-gray-500">Email Address</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors bg-transparent"
+                    placeholder="name@example.com"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                />
+            </div>
+
+            <div className="space-y-2 relative">
+                <label className="text-xs uppercase font-bold tracking-widest text-gray-500">Password</label>
+                <div className="relative">
+                    <input
+                        id="password"
+                        name="password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-black transition-colors bg-transparent pr-10"
+                        placeholder="••••••••"
+                        value={formData.password}
+                        onChange={handleInputChange}
+                    />
+                    <button
+                        type="button"
+                        className="absolute right-0 top-2 text-gray-400 hover:text-black"
+                        onClick={() => setShowPassword(!showPassword)}
+                    >
+                        {showPassword ? <BsEyeSlash /> : <BsEye />}
+                    </button>
+                </div>
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+                <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" className="accent-black" />
+                    <span className="text-gray-500">Remember me</span>
                 </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  required={!isLogin}
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm"
-                  placeholder="Enter your full name"
-                />
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={formData.email}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm"
-                placeholder="Enter your email"
-              />
+                <a href="#" className="text-gray-500 hover:text-black underline">Forgot password?</a>
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={isLogin ? "current-password" : "new-password"}
-                  required
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm"
-                  placeholder="Enter your password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                >
-                  {showPassword ? <BsEyeSlash className="w-5 h-5" /> : <BsEye className="w-5 h-5" />}
-                </button>
-              </div>
-            </div>
-
-            {!isLogin && (
-              <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                  Confirm Password
-                </label>
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showPassword ? "text" : "password"}
-                  required={!isLogin}
-                  value={formData.confirmPassword}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 bg-white/50 backdrop-blur-sm"
-                  placeholder="Confirm your password"
-                />
-              </div>
-            )}
-          </div>
-
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-              {error}
-            </div>
-          )}
-
-          <div>
             <button
-              type="submit"
-              disabled={isLoading}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02]"
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-black text-white py-4 uppercase text-sm font-bold tracking-widest hover:bg-gray-800 transition-colors disabled:bg-gray-400"
             >
-              {isLoading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              ) : (
-                isLogin ? 'Sign In' : 'Create Account'
-              )}
+                {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
+          </form>
+
+          <div className="text-center text-sm text-gray-500">
+            Don't have an account?{' '}
+            <Link to="/register" className="text-black font-bold hover:underline">
+              Create Account
+            </Link>
           </div>
-
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-pink-600 hover:text-pink-700 transition-colors"
-            >
-              {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
-            </button>
-          </div>
-
-          {isLogin && (
-            <div className="text-center">
-              <Link
-                to="/forgot-password"
-                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                Forgot your password?
-              </Link>
-            </div>
-          )}
-        </form>
-
-        {/* Quick Demo Login */}
-        <div className="mt-6">
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Demo Accounts</span>
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              onClick={() => handleQuickLogin(mockUsers.find(u => u.role === 'owner'))}
-              className="px-3 py-2 text-xs border border-purple-200 text-purple-700 rounded-lg hover:bg-purple-50 transition-colors"
-            >
-              Owner Demo
-            </button>
-            <button
-              onClick={() => handleQuickLogin(mockUsers.find(u => u.role === 'user'))}
-              className="px-3 py-2 text-xs border border-green-200 text-green-700 rounded-lg hover:bg-green-50 transition-colors"
-            >
-              Customer Demo
-            </button>
+          
+          <div className="text-center pt-8">
+             <button 
+                onClick={() => setShowAccountSwitcher(true)}
+                className="text-xs text-gray-400 hover:text-black transition-colors"
+             >
+                View Demo Accounts
+             </button>
           </div>
         </div>
       </div>

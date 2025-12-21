@@ -37,12 +37,14 @@ export function addToCart(product, quantity = 1) {
    }
 
    localStorage.setItem("cart", JSON.stringify(cart));
+   window.dispatchEvent(new Event("cartUpdated"));
 }
 
 export function removeFromCart(productID) {
     const cart = getCart();
     const updatedCart = cart.filter(item => item.productID !== productID);
     localStorage.setItem("cart", JSON.stringify(updatedCart));
+    window.dispatchEvent(new Event("cartUpdated"));
 }
 
 export function getTotalCartValue() {

@@ -1,50 +1,45 @@
 import { useState } from "react";
 
-export function ImageSlider(props){
-    const images = props.images;
-    const [activeImage, setActiveImage] = useState(images && images.length > 0 ? images[0] : null);
-    console.log("ImageSlider received images:", images);
+export function ImageSlider({ images }) {
+  const [activeImage, setActiveImage] = useState(images && images.length > 0 ? images[0] : null);
 
-    if (!images || images.length === 0) {
-        return (
-            <div className="w-full h-full flex justify-center items-center">
-                <div className="text-gray-500">No images available</div>
-            </div>
-        );
-    }
-
+  if (!images || images.length === 0) {
     return (
-        <div className="w-full h-full flex justify-center items-center">
-            <div className="w-[70%] aspect-square overflow-hidden relative rounded-xs">
-                {/* Main image display */}
-                <img 
-                    src={activeImage} 
-                    alt="Product" 
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                        console.log("Image failed to load:", e.target.src);
-                        e.target.src = 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop&crop=center';
-                    }}
-                />
-                
-                {/* Thumbnail strip at bottom */}
-                {images.length > 1 && (
-                    <div className="w-full h-[100px] backdrop-blur-xs absolute bottom-0 left-0 z-10 flex justify-center items-center gap-2 p-2">
-                        {images.map((image, index) => (
-                            <img 
-                                key={index} 
-                                src={image} 
-                                alt={`Thumbnail ${index + 1}`} 
-                                className={`w-16 h-16 object-cover rounded-xs border-2 shadow-sm cursor-pointer ${activeImage === image ? 'border-gray-400' : 'border-transparent'}`}
-                                onClick={() => setActiveImage(image)}
-                                onError={(e) => {
-                                    e.target.src = 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=64&h=64&fit=crop&crop=center';
-                                }}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
-        </div>
+      <div className="w-full h-full flex justify-center items-center bg-gray-50 min-h-[300px]">
+        <div className="text-gray-400 text-sm font-serif">No images available</div>
+      </div>
     );
+  }
+
+  return (
+    <div className="w-full h-full flex flex-col gap-4">
+      <div className="w-full aspect-square overflow-hidden bg-gray-50 relative">
+        <img 
+          src={activeImage} 
+          alt="Product" 
+          className="w-full h-full object-cover"
+        />
+      </div>
+      
+      {images.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+          {images.map((image, index) => (
+            <button
+              key={index}
+              onClick={() => setActiveImage(image)}
+              className={`flex-shrink-0 w-20 h-20 border transition-all duration-300 ${
+                activeImage === image ? 'border-black opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
+              }`}
+            >
+              <img 
+                src={image} 
+                alt={`Thumbnail ${index + 1}`} 
+                className="w-full h-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

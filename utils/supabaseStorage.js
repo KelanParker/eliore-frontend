@@ -85,9 +85,9 @@ export const CRYSTAL_BEAUTY_IMAGES = {
   // HERO SECTION IMAGES (1920x1080px)
   // Used in: mainHomePage.jsx - Hero slider section
   hero: {
-    hero1: 'https://images.unsplash.com/photo-1576426863848-c21f53c60b19?w=1920&h=1080&fit=crop', // Beautiful woman with glowing skin
-    hero2: 'https://images.unsplash.com/photo-1522335953906-4b8de668a4e6?w=1920&h=1080&fit=crop',  // Elegant woman applying skincare
-    hero3: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1920&h=1080&fit=crop',     // Woman in beauty routine
+    hero1: 'https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?w=1920&h=1080&fit=crop', // High-end cosmetic bottles on podium
+    hero2: 'https://images.unsplash.com/photo-1596462502278-27bfdd403348?w=1920&h=1080&fit=crop',  // Luxury skincare application
+    hero3: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=1920&h=1080&fit=crop',     // Minimalist beauty product display
   },
 
   // FEATURED PRODUCTS (400x400px)
@@ -95,25 +95,27 @@ export const CRYSTAL_BEAUTY_IMAGES = {
   // Used in: productCard.jsx - Product thumbnails
   // Used in: productsPage.jsx - Product listings
   products: {
-    moisturizer: 'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=400&h=400&fit=crop',    // Luxury moisturizer jar
-    serum: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',         // Vitamin C serum bottle
-    cleanser: 'https://images.unsplash.com/photo-1556228452-85eb4fddebc0?w=400&h=400&fit=crop',        // Gentle face cleanser
-    faceMask: 'https://images.unsplash.com/photo-1567721913486-6585f069b332?w=400&h=400&fit=crop',         // Hydrating face mask
-    eyeCream: 'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=400&h=400&fit=crop',        // Anti-aging eye cream
-    toner: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',               // Rose water toner
-    sunscreen: 'https://images.unsplash.com/photo-1556228452-85eb4fddebc0?w=400&h=400&fit=crop',           // SPF 50 sunscreen
-    faceOil: 'https://images.unsplash.com/photo-1567721913486-6585f069b332?w=400&h=400&fit=crop',          // Nourishing face oil
-    lipBalm: 'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=400&h=400&fit=crop',             // Organic lip balm
-    bodyLotion: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',   // Body moisturizer
+    moisturizer: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop',    // Luxury cream jar
+    serum: 'https://images.unsplash.com/photo-1629198688000-71f23e745b6e?w=400&h=400&fit=crop',         // Amber glass serum bottle
+    cleanser: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop',        // Facial cleanser bottle
+    faceMask: 'https://images.unsplash.com/photo-1596462502278-27bfdd403348?w=400&h=400&fit=crop',         // Face mask texture
+    eyeCream: 'https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?w=400&h=400&fit=crop',        // Eye cream jar
+    toner: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=400&h=400&fit=crop',               // Toner bottle
+    sunscreen: 'https://images.unsplash.com/photo-1556228720-19de77d60e6f?w=400&h=400&fit=crop',           // Sunscreen tube
+    faceOil: 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=400&h=400&fit=crop',          // Face oil dropper
+    lipBalm: 'https://images.unsplash.com/photo-1629198727546-4180177f2117?w=400&h=400&fit=crop',             // Lip balm stick
+    bodyLotion: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&h=400&fit=crop',   // Body lotion pump
   },
 
   // CATEGORY SECTION (300x300px)
   // Used in: mainHomePage.jsx - Product categories section
   categories: {
-    skincare: 'https://images.unsplash.com/photo-1556228452-85eb4fddebc0?w=300&h=300&fit=crop',     // Skincare routine illustration
-    makeup: 'https://images.unsplash.com/photo-1567721913486-6585f069b332?w=300&h=300&fit=crop',   // Makeup collection illustration
-    haircare: 'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=300&h=300&fit=crop',   // Hair care products illustration
-    bodycare: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=300&fit=crop', // Body care essentials illustration
+    skincare: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=300&h=300&fit=crop',     // Skincare products group
+    makeup: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=300&h=300&fit=crop',   // Makeup palette
+    haircare: 'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=300&h=300&fit=crop',   // Shampoo bottles
+    bodycare: 'https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?w=300&h=300&fit=crop', // Body care products
+    fragrance: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=300&h=300&fit=crop', // Perfume bottle
+    body: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=300&h=300&fit=crop', // Spa/Body context
   },
 
   // TEAM PHOTOS (300x300px)
