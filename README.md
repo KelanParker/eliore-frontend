@@ -1,167 +1,55 @@
-# ELIORE 🌸
+# ELIORE
 
-![Project Status](https://img.shields.io/badge/status-demo%20version-yellow) ![License](https://img.shields.io/badge/license-MIT-green) ![Frontend](https://img.shields.io/badge/frontend-React-blue) ![Backend](https://img.shields.io/badge/backend-Node.js-orange)
+The shop front of ELIORE, a demo cosmetics store. Visitors browse products, fill a cart and go through checkout, and there are screens for managing products and orders.
 
-**ELIORE** is a modern e-commerce website for cosmetics products. It provides a smooth and interactive shopping experience for users to browse products, add to cart, and manage orders.
+<!-- Screenshot to add: docs/home.png, the home page -->
 
-> ⚠️ **Note:** This is a **demo version** of ELIORE. The project is under development and will be hosted online soon.
+| | |
+|---|---|
+| This repo | The shop and admin screens |
+| API | [eliore-backend](https://github.com/KelanParker/eliore-backend) |
 
----
+This is a demo project. The store and its people are made up.
 
-## Demo Preview 🎨
+## Features
 
-![ELIORE Homepage](https://via.placeholder.com/800x400.png?text=ELIORE+Homepage)
-*Homepage showcasing featured products*
+- **Shop**: product list, product page, cart, checkout and order confirmation.
+- **Admin screens**: add, edit and delete products, and view orders.
+- **Image manager**: uploads pictures to Supabase Storage.
+- **Information pages**: about, contact, FAQ, privacy and terms.
 
-![Product Page](https://via.placeholder.com/800x400.png?text=Product+Page)
-*Detailed product page with images, description, and add-to-cart button*
+<!-- Screenshot to add: docs/product.png, a product page with sample data -->
 
----
+## Built with
 
-## Features ✨
+| | |
+|---|---|
+| Interface | [React 19](https://react.dev), React Router, [Tailwind CSS](https://tailwindcss.com) |
+| Build | [Vite 7](https://vite.dev) |
+| Pictures | [Supabase](https://supabase.com) Storage |
 
-* Browse cosmetics products with images and descriptions
-* Product detail pages
-* Shopping cart & checkout (demo)
-* User authentication (signup/login)
-* Admin dashboard to manage products and orders
-* Fully responsive design for mobile and desktop
+## Run it locally
 
----
-
-## Tech Stack 🛠️
-
-**Frontend:** React.js, Tailwind CSS, Redux, Axios
-**Backend:** Node.js, Express.js, MongoDB, JWT, Bcrypt
-**Other Tools:** Git & GitHub, Postman
-
----
-
-## Project Structure 📂
-
-### Frontend (`eliore-frontend`)
+Start [eliore-backend](https://github.com/KelanParker/eliore-backend) first, then:
 
 ```
-eliore-frontend/
-├─ public/
-├─ src/
-│  ├─ components/
-│  ├─ pages/
-│  ├─ redux/
-│  └─ App.js
-├─ package.json
-└─ tailwind.config.js
-```
-
-### Backend (`eliore-backend`)
-
-```
-eliore-backend/
-├─ controllers/
-├─ models/
-├─ routes/
-├─ middleware/
-├─ config/
-├─ server.js
-└─ package.json
-```
-
----
-
-## Installation & Setup ⚡
-
-### Backend Setup
-
-1. Clone the backend repo:
-
-```bash
-git clone https://github.com/KelanParker/eliore-backend.git
-cd eliore-backend
-```
-
-2. Install dependencies:
-
-```bash
 npm install
+npm run dev      # http://localhost:5173
 ```
 
-3. Create a `.env` file:
+Copy `.env.example` to `.env` and fill it in:
 
-```
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-```
+| Name | What it is |
+|---|---|
+| `VITE_BACKEND_URL` | The API address, `http://localhost:5000` on your computer |
+| `VITE_SUPABASE_URL` | Your Supabase project address |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase public key |
 
-4. Start the backend server:
+## Known limits
 
-```bash
-npm run dev
-```
+- The login page uses built-in demo accounts and isn't connected to the API yet, so admin changes can't be saved.
+- There is no real payment.
 
----
+## Credits
 
-### Frontend Setup
-
-1. Clone the frontend repo:
-
-```bash
-git clone https://github.com/KelanParker/eliore-frontend.git
-cd eliore-frontend
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Configure API base URL (if needed):
-
-```javascript
-// Example in src/api.js
-const BASE_URL = "http://localhost:5000/api";
-```
-
-4. Start the frontend server:
-
-```bash
-npm start
-```
-
-Open [http://localhost:3000](http://localhost:3000) to view the website.
-
----
-
-## Usage 🛒
-
-* Sign up or log in to browse and purchase products.
-* Admin users can manage products and orders via the dashboard.
-* Add products to the cart and checkout (demo payment or placeholder).
-
----
-
-## Future Improvements 🚀
-
-* Add real payment gateway integration (Stripe/PayPal)
-* Product search, filtering, and sorting
-* Advanced admin dashboard analytics
-* Full deployment and hosting online
-
----
-
-## Contributing 🤝
-
-Contributions are welcome! Feel free to:
-
-* Fork the repo
-* Make improvements
-* Submit a pull request
-
----
-
-## License 📄
-
-This project is licensed under the **MIT License**.
-
----
+Built by Kelan Parker.
